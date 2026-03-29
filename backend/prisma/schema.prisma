@@ -1,0 +1,71 @@
+// Prisma schema for Silver-Dragon Café
+// Configured for Neon PostgreSQL with connection pooling
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  // Pooled connection URL (used at runtime via connection pooler)
+  url       = env("DATABASE_URL")
+  // Direct connection URL (used for migrations only)
+  directUrl = env("DIRECT_URL")
+}
+
+// ─────────────────────────────────────────
+// Table: Physical restaurant tables
+// ─────────────────────────────────────────
+model Table {
+  id           Int           @id @default(autoincrement())
+  tableNumber  Int           @unique @map("table_number")
+  capacity     Int
+  reservations Reservation[]
+
+  @@map("tables")
+}
+
+// ─────────────────────────────────────────
+// Reservation: Customer bookings
+// ─────────────────────────────────────────
+model Reservation {
+  id           String   @id @default(uuid())
+  customerName String   @map("customer_name")
+  phone        String
+  date         String   // stored as YYYY-MM-DD string for simplicity
+  time         String   // stored as HH:MM string
+  guests       Int
+  status       String   @default("pending") // pending | confirmed | cancelled
+  tableId      Int?     @map("table_id")
+  table        Table?   @relation(fields: [tableId], references: [id])
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  // Indexes for fast availability queries
+  @@index([date, time])
+  @@map("reservations")
+}
+
+// ─────────────────────────────────────────
+// MenuItem: Restaurant menu items
+// ─────────────────────────────────────────
+model MenuItem {
+  id       Int    @id @default(autoincrement())
+  name     String
+  price    Float
+  category String // Breakfast | Mains | Desserts | Drinks
+  imageUrl String? @map("image_url")
+
+  @@map("menu_items")
+}
+
+// ─────────────────────────────────────────
+// Admin: Admin user accounts
+// ─────────────────────────────────────────
+model Admin {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String   // bcrypt hashed
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("admins")
+}

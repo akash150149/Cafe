@@ -1,0 +1,22 @@
+# ── Root-level catch-all ──────────────────────────────────
+
+# Environment files (both frontend and backend)
+**/.env
+**/.env.local
+**/.env.*.local
+**/.env.production
+
+# Dependencies
+**/node_modules/
+
+# Build output
+**/dist/
+**/build/
+
+# Logs
+**/*.log
+**/logs/
+
+# OS files
+.DS_Store
+Thumbs.db
